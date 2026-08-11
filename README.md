@@ -3,7 +3,7 @@
 A grid level editor that runs entirely in the browser. Draw rooms, walls, doors, stairs and
 entities across multiple floors, then export for Unreal, Unity or Godot.
 
-**Live: https://postblink.github.io/kwiktiles-app/**
+**Live: https://postblink.wtf/kwiktiles-app/**
 
 ## This repository is a published build
 
