@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KwikTiles — Level Designer</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <rect x="2"  y="2"  width="9" height="9" rx="1"/>
+      <rect x="13" y="2"  width="9" height="9" rx="1" opacity=".55"/>
+      <rect x="2"  y="13" width="9" height="9" rx="1" opacity=".55"/>
+      <rect x="13" y="13" width="9" height="9" rx="1" opacity=".28"/>
+    </svg>
+    <span>KwikTiles</span>
+  </div>
+
+  <div class="menu">
+    <button class="mbtn" data-menu="file">File</button>
+    <div class="dropdown" data-for="file">
+      <button data-act="new">New Level<kbd>Ctrl N</kbd></button>
+      <button data-act="open">Open…<kbd>Ctrl O</kbd></button>
+      <button data-act="save">Save Project<kbd>Ctrl S</kbd></button>
+      <hr>
+      <button data-act="shareCopy">Copy Share String</button>
+      <button data-act="shareImport">Import String…</button>
+      <hr>
+      <button data-act="export">Export to Engine…<kbd>Ctrl E</kbd></button>
+      <button data-act="exportPng">Export Image (PNG)</button>
+      <hr>
+      <button data-act="sample">Load Sample Keep</button>
+      <hr>
+      <button data-act="generate">Generate Layout…<kbd>Ctrl G</kbd></button>
+    </div>
+
+    <button class="mbtn" data-menu="edit">Edit</button>
+    <div class="dropdown" data-for="edit">
+      <button data-act="undo">Undo<kbd>Ctrl Z</kbd></button>
+      <button data-act="redo">Redo<kbd>Ctrl Y</kbd></button>
+      <hr>
+      <button data-act="duplicate">Duplicate Selection<kbd>Ctrl D</kbd></button>
+      <button data-act="deleteSel">Delete Selection<kbd>Del</kbd></button>
+      <button data-act="clearSel">Clear Selection<kbd>Esc</kbd></button>
+      <hr>
+      <button data-act="saveStamp">Save Selection as Stamp…</button>
+      <hr>
+      <button data-act="levelSettings">Level Settings…</button>
+    </div>
+
+    <button class="mbtn" data-menu="view">View</button>
+    <div class="dropdown" data-for="view">
+      <button data-act="fit">Fit to Contents<kbd>Home</kbd></button>
+      <button data-act="zoomIn">Zoom In<kbd>+</kbd></button>
+      <button data-act="zoomOut">Zoom Out<kbd>-</kbd></button>
+      <hr>
+      <button data-act="toggleGrid" class="check">Grid<kbd>#</kbd></button>
+      <button data-act="toggleBelow" class="check">Floor Below<kbd>\</kbd></button>
+      <button data-act="toggleRegions" class="check">Room Tags</button>
+      <button data-act="toggleEntities" class="check">Objects</button>
+    </div>
+
+    <button class="mbtn" data-menu="help">Help</button>
+    <div class="dropdown" data-for="help">
+      <button data-act="shortcuts">Keyboard Shortcuts</button>
+      <button data-act="validate">Check Level<kbd>Ctrl K</kbd></button>
+      <button data-act="about">About &amp; the Engine Pipeline</button>
+    </div>
+  </div>
+
+  <div class="title-block">
+    <input id="levelName" type="text" spellcheck="false" value="Untitled Level" aria-label="Level name">
+    <span id="dirtyDot" title="Unsaved changes"></span>
+  </div>
+
+  <div class="topright">
+    <button id="btnUndo" class="icon-btn" title="Undo (Ctrl+Z)" disabled>↶</button>
+    <button id="btnRedo" class="icon-btn" title="Redo (Ctrl+Y)" disabled>↷</button>
+    <button id="btnOpen" class="ghost-btn" title="Open a saved project, or browse for a .hlvl / .json level file (Ctrl+O)">Open</button>
+    <!-- Save sits beside Open deliberately. The toolbar had Open but no Save, so the more
+         frequent of the two was the one buried in File > Save Project. It takes the `accent`
+         class while there are unsaved changes — the dirty dot alone is easy to miss. -->
+    <button id="btnSave" class="ghost-btn" title="Save the project (Ctrl+S)">Save</button>
+    <button id="btnValidate" class="ghost-btn" title="Check the level for sealed rooms and unlinked stairs (Ctrl+K)">Check</button>
+    <button id="btnExport" class="primary-btn" title="Export for Unreal, Unity or Godot (Ctrl+E)">Export</button>
+  </div>
+
+  <div id="mobileBar" style="display:none">
+    <button id="mobLeftBtn" title="Tools and panels"><span class="ic">☰</span></button>
+    <span class="mobileTool" id="mobToolName">Room</span>
+    <button id="mobUndoBtn" title="Undo"><span class="ic">↶</span></button>
+    <button id="mobRedoBtn" title="Redo"><span class="ic">↷</span></button>
+    <button id="mobRightBtn" title="Inspector"><span class="ic">···</span></button>
+  </div>
+  <div id="mobileOverlay" style="display:none"></div>
+</header>
+
+<main id="workspace">
+  <aside id="left">
+    <section>
+      <h3>Tools</h3>
+      <div class="tools" id="toolList" role="toolbar" aria-label="Tools"></div>
+    </section>
+  </aside>
+
+  <section id="stage">
+    <canvas id="canvas"></canvas>
+    <div id="floorTabs" aria-label="Floors"></div>
+    <div id="toolHint"></div>
+  </section>
+
+  <aside id="inspector">
+    <div class="panel" id="panelTheme">
+      <h3>Level Type</h3>
+      <select id="themeSelect" aria-label="Level theme"></select>
+      <p class="hint" id="themeHint">Sets the tile palette and the piece names written into the export.</p>
+    </div>
+
+    <div class="panel" id="panelMaterial">
+      <h3>Ground Material</h3>
+      <div id="materialList" class="swatches"></div>
+    </div>
+
+    <div class="panel" id="panelBrush">
+      <h3>Brush</h3>
+      <div class="row">
+        <label for="brushSize">Size</label>
+        <input id="brushSize" type="range" min="1" max="9" step="1" value="1">
+        <output id="brushOut">1</output>
+      </div>
+      <label class="checkline" style="margin-bottom:6px">
+        <input type="checkbox" id="encloseRooms" checked>
+        <span>Wall new rooms off from existing ones</span>
+      </label>
+      <label class="checkline" style="margin-bottom:6px">
+        <input type="checkbox" id="smartFurnish">
+        <span>Auto-add a door and light to new rooms</span>
+      </label>
+      <label class="checkline">
+        <input type="checkbox" id="eraseMode"> <span>Shape tools erase instead of paint</span>
+      </label>
+    </div>
+
+    <div class="panel" id="panelDoors">
+      <h3>Opening Type</h3>
+      <div id="doorList" class="chiplist"></div>
+    </div>
+
+    <div class="panel" id="panelEntities">
+      <h3>Objects</h3>
+      <div id="entityList"></div>
+      <div class="row">
+        <label for="entityRot">Rotation</label>
+        <select id="entityRot">
+          <option value="0">0°</option><option value="90">90°</option>
+          <option value="180">180°</option><option value="270">270°</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="panel" id="panelStamps">
+      <h3>Stamps</h3>
+      <div id="stampList"></div>
+      <p class="hint">Select an area, then Edit &gt; Save Selection as Stamp. R rotates before placing.</p>
+    </div>
+
+    <div class="panel" id="panelInspect">
+      <h3>Inspector</h3>
+      <div id="inspectBody" class="empty">Nothing selected. Shift-click an object with the Place tool, or use Tag Room.</div>
+    </div>
+
+    <div class="panel" id="panelStats">
+      <h3>Level Stats</h3>
+      <div id="statsBody" class="stats"></div>
+    </div>
+  </aside>
+</main>
+
+<footer id="statusbar">
+  <span id="statusText">Ready</span>
+  <span class="spacer"></span>
+  <span id="coordText">—</span>
+  <span id="zoomText"></span>
+</footer>
+
+<div id="modalRoot" class="modal-root hidden">
+  <div class="modal-backdrop"></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <header><h2 id="modalTitle">Title</h2><button id="modalClose" aria-label="Close">×</button></header>
+    <div id="modalBody"></div>
+    <footer id="modalFooter"></footer>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script src="js/model.js"></script>
+<script src="js/themes.js"></script>
+<script src="js/store.js"></script>
+<script src="js/geometry.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/render.js"></script>
+<script src="js/generate.js"></script>
+<script src="js/stamps.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/engines.js"></script>
+<script src="js/export.js"></script>
+<script src="js/import_hermes.js"></script>
+<script src="js/io.js"></script>
+<script src="js/samples.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

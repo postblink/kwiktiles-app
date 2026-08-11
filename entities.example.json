@@ -1,0 +1,54 @@
+{
+  "_comment": "Copy this file to app/entities.json and it is loaded at startup, merged OVER the built-in kinds. Use it to point kinds at your own Blueprints, add project-specific kinds, or relabel things. Keys: label, cat (traversal|gameplay|dressing|meta|custom), glyph, bp (Unreal Blueprint path), params[]. Param types: text | number | bool | choice (with options[]). A partial entry overrides only the fields it names.",
+
+  "chest":        { "bp": "/Game/Items/BP_Chest.BP_Chest" },
+  "spawn_player": { "bp": "/Game/Characters/BP_PlayerStart.BP_PlayerStart" },
+  "torch":        { "bp": "/Game/Env/BP_Torch.BP_Torch" },
+
+  "spawn_enemy": {
+    "label": "Enemy Spawner",
+    "bp": "/Game/Characters/BP_EnemySpawner.BP_EnemySpawner",
+    "params": [
+      { "key": "archetype", "label": "Archetype", "type": "text",   "default": "grunt" },
+      { "key": "level",     "label": "Level",     "type": "number", "default": 1 },
+      { "key": "count",     "label": "Count",     "type": "number", "default": 3 },
+      { "key": "faction",   "label": "Faction",   "type": "choice", "default": "enemy",
+        "options": ["enemy", "neutral", "ally"] },
+      { "key": "patrols",   "label": "Patrols",   "type": "bool",   "default": true }
+    ]
+  },
+
+  "quest_giver": {
+    "label": "Quest Giver",
+    "cat": "gameplay",
+    "glyph": "marker",
+    "bp": "/Game/NPC/BP_QuestGiver.BP_QuestGiver",
+    "params": [
+      { "key": "npc",    "label": "NPC id",   "type": "text", "default": "" },
+      { "key": "quest",  "label": "Quest id", "type": "text", "default": "" },
+      { "key": "dialog", "label": "Dialog id","type": "text", "default": "" }
+    ]
+  },
+
+  "resource_node": {
+    "label": "Resource Node",
+    "cat": "custom",
+    "bp": "/Game/World/BP_ResourceNode.BP_ResourceNode",
+    "params": [
+      { "key": "resource", "label": "Resource", "type": "choice", "default": "ore",
+        "options": ["ore", "wood", "herb", "crystal"] },
+      { "key": "richness", "label": "Richness", "type": "number", "default": 1 },
+      { "key": "respawns", "label": "Respawns", "type": "bool",   "default": true }
+    ]
+  },
+
+  "trigger_volume": {
+    "label": "Trigger",
+    "cat": "custom",
+    "bp": "/Game/Logic/BP_Trigger.BP_Trigger",
+    "params": [
+      { "key": "event", "label": "Event name", "type": "text", "default": "" },
+      { "key": "once",  "label": "Fire once",  "type": "bool", "default": true }
+    ]
+  }
+}
